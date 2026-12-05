@@ -17,6 +17,7 @@ import {
 import type { QuitProfile, Craving, Relapse, SymptomLog, Milestone } from '../lib/types';
 import { SYMPTOMS, symptomNow, withdrawalPhase, formatHoursShort } from '../lib/withdrawal';
 import type { SymptomKind, SymptomStage } from '../lib/withdrawal';
+import NumberField from './NumberField';
 
 const STORAGE_KEY = 'quit-tracker-profile';
 const THEME_KEY = 'clear-theme';
@@ -1176,7 +1177,6 @@ export default function QuitTracker() {
     setFormDate(''); pickFormProduct('bowls');
   };
 
-  const num = (v: string, min: number) => Math.max(min, Number(v) || min);
   const inputClass = 'w-full bg-surface-2 border border-line rounded-xl px-4 py-3 text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent/30 transition-all placeholder:text-faint';
 
   // ── ONBOARDING ──────────────────────────────────────────────
@@ -1229,8 +1229,7 @@ export default function QuitTracker() {
 
           <div>
             <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">{PRODUCTS[formProduct].units} per day</label>
-            <input type="number" value={formBowls} min={0.5} max={200} step="any" inputMode="decimal"
-              onChange={e => setFormBowls(num(e.target.value, 0.5))} className={inputClass} />
+            <NumberField value={formBowls} min={0.5} max={200} decimal onChange={setFormBowls} className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -1238,14 +1237,12 @@ export default function QuitTracker() {
               <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">Cost / {PRODUCTS[formProduct].container}</label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-faint text-sm">$</span>
-                <input type="number" value={formCost} min={0.5} step="any" inputMode="decimal"
-                  onChange={e => setFormCost(num(e.target.value, 0.5))} className={inputClass + ' pl-8'} />
+                <NumberField value={formCost} min={0.5} max={1000} decimal onChange={setFormCost} className={inputClass + ' pl-8'} />
               </div>
             </div>
             <div>
               <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">{PRODUCTS[formProduct].units} / {PRODUCTS[formProduct].container}</label>
-              <input type="number" value={formPerPouch} min={1} inputMode="numeric"
-                onChange={e => setFormPerPouch(num(e.target.value, 1))} className={inputClass} />
+              <NumberField value={formPerPouch} min={1} max={500} onChange={setFormPerPouch} className={inputClass} />
             </div>
           </div>
           {PRODUCTS[formProduct].hint && <p className="text-[11px] text-faint -mt-2">{PRODUCTS[formProduct].hint}</p>}
@@ -1810,7 +1807,8 @@ export default function QuitTracker() {
                     <div className="flex items-center justify-center gap-5 mb-5">
                       <button onClick={() => setRelAmount(a => Math.max(1, a - 1))}
                         className="w-11 h-11 rounded-full bg-surface-2 border border-line text-ink text-xl font-medium active:scale-90 transition-transform">−</button>
-                      <span className="font-mono text-3xl font-bold text-ink tabular-nums w-12 text-center">{relAmount}</span>
+                      <NumberField value={relAmount} min={1} max={50} onChange={setRelAmount} ariaLabel={`How many ${product.units}`}
+                        className="font-mono text-3xl font-bold text-ink tabular-nums w-16 text-center bg-transparent border-b border-line focus:outline-none focus:border-accent" />
                       <button onClick={() => setRelAmount(a => Math.min(50, a + 1))}
                         className="w-11 h-11 rounded-full bg-surface-2 border border-line text-ink text-xl font-medium active:scale-90 transition-transform">+</button>
                     </div>
@@ -1889,13 +1887,11 @@ export default function QuitTracker() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">{PRODUCTS[editProduct].units} per day</label>
-                  <input type="number" value={editBowls} min={0.5} max={200} step="any" inputMode="decimal"
-                    onChange={e => setEditBowls(num(e.target.value, 0.5))} className={inputClass} />
+                  <NumberField value={editBowls} min={0.5} max={200} decimal onChange={setEditBowls} className={inputClass} />
                 </div>
                 <div>
                   <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">Minutes each</label>
-                  <input type="number" value={editMinutes} min={0} max={240} inputMode="numeric"
-                    onChange={e => setEditMinutes(Math.max(0, Number(e.target.value) || 0))} className={inputClass} />
+                  <NumberField value={editMinutes} min={0} max={240} onChange={setEditMinutes} className={inputClass} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -1903,14 +1899,12 @@ export default function QuitTracker() {
                   <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">Cost / {PRODUCTS[editProduct].container}</label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-faint text-sm">$</span>
-                    <input type="number" value={editCost} min={0.5} step="any" inputMode="decimal"
-                      onChange={e => setEditCost(num(e.target.value, 0.5))} className={inputClass + ' pl-8'} />
+                    <NumberField value={editCost} min={0.5} max={1000} decimal onChange={setEditCost} className={inputClass + ' pl-8'} />
                   </div>
                 </div>
                 <div>
                   <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">{PRODUCTS[editProduct].units} / {PRODUCTS[editProduct].container}</label>
-                  <input type="number" value={editPerPouch} min={1} inputMode="numeric"
-                    onChange={e => setEditPerPouch(num(e.target.value, 1))} className={inputClass} />
+                  <NumberField value={editPerPouch} min={1} max={500} onChange={setEditPerPouch} className={inputClass} />
                 </div>
               </div>
               {PRODUCTS[editProduct].hint && <p className="text-[11px] text-faint">{PRODUCTS[editProduct].hint}</p>}
