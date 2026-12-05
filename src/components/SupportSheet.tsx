@@ -1,6 +1,7 @@
 'use client';
 
 import type { ProductInfo } from '../lib/products';
+import { SHEET_PANEL } from './ui';
 
 // Free help lines and what actually raises the odds of staying quit.
 // Numbers: CDC/NCI 1-800-QUIT-NOW; NCI SmokefreeTXT (QUIT to 47848); Truth Initiative
@@ -27,7 +28,7 @@ export default function SupportSheet({ open, onClose, product }: { open: boolean
       aria-hidden={!open}>
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className={`absolute bottom-0 left-0 right-0 transition-transform duration-300 ease-out ${open ? 'translate-y-0' : 'translate-y-full'}`}>
-        <div className="bg-canvas-2 border-t border-line rounded-t-3xl p-6 max-h-[88vh] overflow-y-auto max-w-md mx-auto"
+        <div className={`${SHEET_PANEL} max-h-[88vh]`}
           style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
           <div className="w-10 h-1 bg-line rounded-full mx-auto mb-5" />
           <h3 className="font-display text-base font-semibold text-ink text-center">Support</h3>

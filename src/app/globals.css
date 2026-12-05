@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* ── Foldables (iPhone Duo) and short screens ─────────────────
+   duo:   wide enough for two panes: the Duo opened flat (its inner
+          display is wider than tall) or any phone in landscape.
+   short: a short portrait screen, like the Duo's closed outer display. */
+@custom-variant duo (@media (min-width: 760px));
+@custom-variant short (@media (max-height: 740px) and (orientation: portrait));
+
 /* ── Semantic tokens ──────────────────────────────────────────
    Light is the default. Dark is opt-in via [data-theme="dark"] on
    <html>. Every color in the app references one of these, so the
@@ -145,5 +152,28 @@ input[type="number"] {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* Side padding that clears a side-mounted Dynamic Island. Both sides use the
+   larger inset so the layout stays centered on the hinge when unfolded. */
+.pad-x {
+  padding-left: max(1.5rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-right: max(1.5rem, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/* Two panes with the gutter over the fold. Where the browser reports the
+   fold (Viewport Segments API), the gutter widens to cover it exactly. */
+@media (min-width: 760px) {
+  .fold-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3rem;
+    align-items: start;
+  }
+}
+@media (horizontal-viewport-segments: 2) {
+  .fold-grid {
+    column-gap: calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px) + 3rem);
   }
 }

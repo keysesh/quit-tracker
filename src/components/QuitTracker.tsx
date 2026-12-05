@@ -18,7 +18,7 @@ import type { QuitProfile, Craving, Relapse, SymptomLog, Milestone } from '../li
 import { SYMPTOMS, symptomNow, withdrawalPhase, formatHoursShort } from '../lib/withdrawal';
 import type { SymptomKind, SymptomStage } from '../lib/withdrawal';
 import NumberField from './NumberField';
-import { Chip } from './ui';
+import { Chip, SHEET_PANEL } from './ui';
 import QuitPlanCard from './plan/QuitPlanCard';
 import QuitPlanSheet from './plan/QuitPlanSheet';
 import SeasonCard, { newGameState } from './game/SeasonCard';
@@ -947,7 +947,7 @@ export default function QuitTracker() {
   if (!loaded) return (
     <div className="min-h-screen bg-canvas flex flex-col">
       <div className="max-w-md mx-auto w-full flex flex-col min-h-screen">
-        <header className="flex items-center px-6 pb-1" style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}>
+        <header className="flex items-center pad-x pb-1" style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}>
           <h1 className="font-display text-lg font-bold tracking-tight bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">
             CLEAR
           </h1>
@@ -1180,14 +1180,14 @@ export default function QuitTracker() {
   // ── ONBOARDING ──────────────────────────────────────────────
   if (!profile) {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 relative overflow-hidden"
+      <div className="min-h-screen bg-canvas flex flex-col duo:flex-row items-center justify-center pad-x py-6 relative overflow-hidden"
         style={{ paddingTop: 'max(1.5rem, env(safe-area-inset-top))' }}>
         <div className="absolute top-1/3 left-1/2 w-[420px] h-[420px] pointer-events-none"
           style={{ background: 'radial-gradient(circle at center, var(--glow) 0%, transparent 65%)', animation: 'breathe 6s ease-in-out infinite' }} />
 
         <button onClick={toggleTheme}
           className="absolute top-5 right-5 p-2.5 rounded-full bg-surface border border-line text-muted hover:text-ink transition-colors z-10"
-          style={{ top: 'max(1.25rem, env(safe-area-inset-top))' }}
+          style={{ top: 'max(1.25rem, env(safe-area-inset-top))', right: 'max(1.25rem, env(safe-area-inset-right))' }}
           aria-label="Toggle theme">
           {theme === 'dark' ? (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
@@ -1196,14 +1196,14 @@ export default function QuitTracker() {
           )}
         </button>
 
-        <div className="text-center mb-9 relative" style={{ animation: 'fadeIn 0.6s ease-out' }}>
+        <div className="text-center mb-9 short:mb-6 duo:mb-0 duo:w-1/2 duo:pr-6 relative" style={{ animation: 'fadeIn 0.6s ease-out' }}>
           <h1 className="font-display text-5xl font-bold tracking-tight bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">
             CLEAR
           </h1>
           <p className="text-muted mt-3 text-sm tracking-wide">Your private companion for quitting tobacco and nicotine.</p>
         </div>
 
-        <div className="w-full max-w-sm bg-surface border border-line rounded-3xl p-7 space-y-5 shadow-xl shadow-black/[0.03] relative"
+        <div className="w-full max-w-sm duo:w-1/2 duo:max-w-[26rem] duo:ml-6 duo:mt-12 bg-surface border border-line rounded-3xl p-7 space-y-5 shadow-xl shadow-black/[0.03] relative"
           style={{ animation: 'fadeIn 0.6s ease-out 0.15s both' }}>
           <div>
             <label className="text-[11px] uppercase tracking-[0.15em] text-muted mb-2 block">When did you quit?</label>
@@ -1323,9 +1323,9 @@ export default function QuitTracker() {
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[500px] h-[340px] pointer-events-none"
         style={{ background: 'radial-gradient(ellipse at center, var(--glow) 0%, transparent 70%)' }} />
 
-      <div className="max-w-md mx-auto w-full flex flex-col min-h-screen relative z-10">
+      <div className="max-w-md duo:max-w-[1180px] mx-auto w-full flex flex-col min-h-screen relative z-10">
         {/* Header */}
-        <header className="flex items-center justify-between px-6 pb-1"
+        <header className="flex items-center justify-between pad-x pb-1"
           style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}>
           <h1 className="font-display text-lg font-bold tracking-tight bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">
             CLEAR
@@ -1351,9 +1351,11 @@ export default function QuitTracker() {
           </div>
         </header>
 
-        <main className="flex-1 px-6 pb-32 space-y-6">
+        <main className="flex-1 pad-x pb-32 fold-grid">
+          {/* Left pane (unfolded): where you are now. Stays put while the right pane scrolls. */}
+          <div className="space-y-6 short:space-y-4 duo:sticky duo:top-0 duo:max-h-dvh duo:overflow-y-auto duo:pb-28">
           {/* Timer */}
-          <section className="pt-6 pb-2 text-center" style={{ animation: 'fadeIn 0.5s ease-out' }}>
+          <section className="pt-6 short:pt-3 pb-2 text-center" style={{ animation: 'fadeIn 0.5s ease-out' }}>
             <div className="flex items-baseline justify-center">
               {([
                 { v: time.days, l: 'days' },
@@ -1451,6 +1453,10 @@ export default function QuitTracker() {
               onEdit={() => setPlanOpen(true)} onSupport={() => setSupportOpen(true)} />
           </section>
 
+          </div>
+
+          {/* Right pane (unfolded): how it's going and what's ahead. */}
+          <div className="space-y-6 short:space-y-4 mt-6 short:mt-4 duo:mt-0">
           {/* Withdrawal: body + mind */}
           <section style={{ animation: 'fadeIn 0.5s ease-out 0.22s both' }}>
             <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted font-medium mb-3">How you might feel</h2>
@@ -1616,6 +1622,7 @@ export default function QuitTracker() {
               })}
             </div>
           </section>
+          </div>
         </main>
 
         {/* Install hint */}
@@ -1644,7 +1651,7 @@ export default function QuitTracker() {
         )}
 
         {/* FAB */}
-        <div className="fixed z-40" style={{ bottom: 'max(1.75rem, env(safe-area-inset-bottom))', right: '1.5rem' }}>
+        <div className="fixed z-40" style={{ bottom: 'max(1.75rem, env(safe-area-inset-bottom))', right: 'max(1.5rem, env(safe-area-inset-right))' }}>
           {profile.cravings.length === 0 && !sheetOpen && (
             <span className="absolute right-[4.25rem] top-1/2 -translate-y-1/2 text-[11px] text-accent whitespace-nowrap font-medium"
               style={{ animation: 'fadeIn 1s ease-out 2s both' }}>
@@ -1663,7 +1670,7 @@ export default function QuitTracker() {
       <div className={`fixed inset-0 z-50 transition-opacity duration-300 ${sheetOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
         <div className="absolute inset-0 bg-black/50" onClick={resetSheet} />
         <div className={`absolute bottom-0 left-0 right-0 transition-transform duration-300 ease-out ${sheetOpen ? 'translate-y-0' : 'translate-y-full'}`}>
-          <div className="bg-canvas-2 border-t border-line rounded-t-3xl p-6 max-h-[90vh] overflow-y-auto max-w-md mx-auto"
+          <div className={`${SHEET_PANEL} max-h-[90vh]`}
             style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
             <div className="w-10 h-1 bg-line rounded-full mx-auto mb-5" />
 
@@ -1892,7 +1899,7 @@ export default function QuitTracker() {
       <div className={`fixed inset-0 z-50 transition-opacity duration-300 ${settingsSheet ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
         <div className="absolute inset-0 bg-black/50" onClick={() => { setSettingsSheet(false); setConfirmReset(false); }} />
         <div className={`absolute bottom-0 left-0 right-0 transition-transform duration-300 ease-out ${settingsSheet ? 'translate-y-0' : 'translate-y-full'}`}>
-          <div className="bg-canvas-2 border-t border-line rounded-t-3xl p-6 max-h-[85vh] overflow-y-auto max-w-md mx-auto"
+          <div className={`${SHEET_PANEL} max-h-[85vh]`}
             style={{ paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))' }}>
             <div className="w-10 h-1 bg-line rounded-full mx-auto mb-6" />
             <h3 className="font-display text-base font-semibold text-ink text-center mb-6">Settings</h3>

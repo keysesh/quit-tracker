@@ -2,6 +2,9 @@
 
 import type { ReactNode } from 'react';
 
+/** Bottom-sheet panel. Unfolded (duo), it docks to the right pane so it never sits across the hinge. */
+export const SHEET_PANEL = 'bg-canvas-2 border-t border-line rounded-t-3xl p-6 overflow-y-auto max-w-md mx-auto duo:max-w-none duo:w-1/2 duo:mr-0 duo:border-l';
+
 export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -25,7 +28,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       aria-hidden={!open}>
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className={`absolute bottom-0 left-0 right-0 transition-transform duration-300 ease-out ${open ? 'translate-y-0' : 'translate-y-full'}`}>
-        <div className="bg-canvas-2 border-t border-line rounded-t-3xl p-6 max-h-[90vh] overflow-y-auto max-w-md mx-auto"
+        <div className={`${SHEET_PANEL} max-h-[90vh]`}
           style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
           <div className="w-10 h-1 bg-line rounded-full mx-auto mb-5" />
           {title && <h3 className="font-display text-base font-semibold text-ink text-center mb-5">{title}</h3>}

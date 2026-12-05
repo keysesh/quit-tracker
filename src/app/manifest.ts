@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
+    orientation: "any",
     background_color: "#EEF3F4",
     theme_color: "#EEF3F4",
     categories: ["health", "lifestyle", "medical"],
