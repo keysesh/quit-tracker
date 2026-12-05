@@ -21,6 +21,8 @@ export interface Craving {
   note?: string;
   /** True if the user rode it out with the distraction game instead of just logging. */
   distracted?: boolean;
+  /** Tactic id that got them through it (see game/tactics.ts). */
+  tactic?: string;
 }
 
 export interface Relapse {
@@ -64,6 +66,37 @@ export interface QuitProfile {
   symptoms: SymptomLog[];
   /** ISO time of the last exported backup. */
   lastBackup?: string;
+  /** How they are quitting and why (optional; see quit/). */
+  plan?: QuitPlan;
+  /** Season mode choices. Points are never stored: they are computed from the logs. */
+  game?: GameState;
+}
+
+export type QuitMethod = 'cold' | 'taper' | 'nrt-patch' | 'nrt-fast' | 'rx' | 'switch-vape' | 'support' | 'unsure';
+export type FirstUse = '5' | '30' | '60' | '60+';
+export type PastAttempts = '0' | '1-2' | '3-5' | '6+';
+
+export interface QuitPlan {
+  methods: QuitMethod[];
+  /** Taper only: when the taper started (ISO) and the day use reaches zero (ISO). */
+  taperStart?: string;
+  taperTargetDate?: string;
+  firstUseAfterWaking?: FirstUse;
+  pastAttempts?: PastAttempts;
+  lastAttemptTriggers?: string[];
+  reasons?: string[];
+  /** Tactic ids (TACTICS ids or "custom:<label>"). */
+  tactics: string[];
+  supportName?: string;
+  riskDays?: { date: string; label: string }[];
+}
+
+export interface GameState {
+  enabled: boolean;
+  /** Up to 5 tactic ids; the rest of plan.tactics sit on the bench. */
+  lineup: string[];
+  /** Achievement ids already shown, so each unlock is announced once. */
+  seenAchievements: string[];
 }
 
 // ── Granular capture vocabularies ──────────────────────────────

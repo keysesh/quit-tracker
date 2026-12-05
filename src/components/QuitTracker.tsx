@@ -18,6 +18,14 @@ import type { QuitProfile, Craving, Relapse, SymptomLog, Milestone } from '../li
 import { SYMPTOMS, symptomNow, withdrawalPhase, formatHoursShort } from '../lib/withdrawal';
 import type { SymptomKind, SymptomStage } from '../lib/withdrawal';
 import NumberField from './NumberField';
+import { Chip } from './ui';
+import QuitPlanCard from './plan/QuitPlanCard';
+import QuitPlanSheet from './plan/QuitPlanSheet';
+import SeasonCard, { newGameState } from './game/SeasonCard';
+import SeasonSheet from './game/SeasonSheet';
+import { computeSeason } from '../lib/game/scoring';
+import { unlockedAchievements } from '../lib/game/achievements';
+import { DEFAULT_TACTICS, tacticLabel } from '../lib/game/tactics';
 
 const STORAGE_KEY = 'quit-tracker-profile';
 const THEME_KEY = 'clear-theme';
@@ -124,6 +132,8 @@ function migrateProfile(data: any): QuitProfile {
     cravings: data.cravings ?? [],
     relapses: data.relapses ?? [],
     symptoms: data.symptoms ?? [],
+    plan: data.plan && Array.isArray(data.plan.methods) && Array.isArray(data.plan.tactics) ? data.plan : undefined,
+    game: data.game && Array.isArray(data.game.lineup) && Array.isArray(data.game.seenAchievements) ? data.game : undefined,
   };
 }
 
@@ -242,23 +252,6 @@ function formatCravingTime(timestamp: string) {
   const ampm = h >= 12 ? 'pm' : 'am';
   const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
   return `${h12}:${m} ${ampm}`;
-}
-
-// ── Small reusable chip ────────────────────────────────────────
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-3.5 py-2 rounded-full text-[13px] border transition-colors active:scale-95 ${
-        active
-          ? 'bg-accent/12 border-accent/50 text-accent font-medium'
-          : 'bg-surface-2 border-line text-muted hover:text-ink'
-      }`}
-    >
-      {children}
-    </button>
-  );
 }
 
 // ── Ride It Out: the craving-distraction game ──────────────────
@@ -835,6 +828,9 @@ export default function QuitTracker() {
   const [showCravingDetail, setShowCravingDetail] = useState(false);
   const [cravingTriggers, setCravingTriggers] = useState<string[]>([]);
   const [cravingFeelings, setCravingFeelings] = useState<string[]>([]);
+  const [cravingTactic, setCravingTactic] = useState('');
+  const [planOpen, setPlanOpen] = useState(false);
+  const [seasonOpen, setSeasonOpen] = useState(false);
 
   // relapse detail
   const [relAmount, setRelAmount] = useState(1);
@@ -1059,6 +1055,7 @@ export default function QuitTracker() {
     setShowCravingDetail(false);
     setCravingTriggers([]);
     setCravingFeelings([]);
+    setCravingTactic('');
     setRelAmount(1);
     setRelTriggers([]);
     setRelBefore([]);
@@ -1077,6 +1074,7 @@ export default function QuitTracker() {
       triggers: cravingTriggers.length ? cravingTriggers : undefined,
       feelings: cravingFeelings.length ? cravingFeelings : undefined,
       distracted: distracted || undefined,
+      tactic: cravingTactic || (distracted && profile.game?.enabled ? 'game' : undefined),
     };
     setProfile({ ...profile, cravings: [...profile.cravings, c] });
     setWasDistracted(distracted);
@@ -1299,6 +1297,11 @@ export default function QuitTracker() {
   const avgCravingsPerDay = totalDays > 0 ? (profile.cravings.length / totalDays).toFixed(1) : '0';
 
   const resistMsg = getResistMessage(intensity);
+  const season = computeSeason(profile, now);
+  const unlocked = unlockedAchievements(profile, season, now.getTime());
+  const gameOnline = !!profile.game?.enabled;
+  const tacticPool = [...new Set([...(profile.game?.lineup ?? []), ...(profile.plan?.tactics?.length ? profile.plan.tactics : DEFAULT_TACTICS)])];
+  const enableSeason = () => setProfile({ ...profile, game: profile.game ? { ...profile.game, enabled: true } : newGameState(profile, unlocked) });
 
   const lastCravingText = profile.cravings.length > 0
     ? `Last craving: ${timeAgo(profile.cravings[profile.cravings.length - 1].timestamp)}`
@@ -1436,6 +1439,16 @@ export default function QuitTracker() {
                 <p className="text-[10px] uppercase tracking-[0.12em] text-muted mt-1.5">{s.l}</p>
               </div>
             ))}
+          </section>
+
+          {/* Season mode + quit plan */}
+          <section style={{ animation: 'fadeIn 0.5s ease-out 0.21s both' }}>
+            <SeasonCard profile={profile} season={season} unlocked={unlocked} now={now}
+              onOpen={() => setSeasonOpen(true)} onEnable={enableSeason} onSupport={() => setSupportOpen(true)} />
+          </section>
+          <section style={{ animation: 'fadeIn 0.5s ease-out 0.215s both' }}>
+            <QuitPlanCard profile={profile} now={now} streakStart={streakStart}
+              onEdit={() => setPlanOpen(true)} onSupport={() => setSupportOpen(true)} />
           </section>
 
           {/* Withdrawal: body + mind */}
@@ -1767,6 +1780,17 @@ export default function QuitTracker() {
                       </div>
                     )}
 
+                    {gameOnline && (
+                      <div className="mb-5">
+                        <p className="text-[11px] uppercase tracking-[0.12em] text-muted mb-2">What’s getting you through? (scores for that tactic)</p>
+                        <div className="flex flex-wrap gap-2">
+                          {tacticPool.map(id => (
+                            <Chip key={id} active={cravingTactic === id} onClick={() => setCravingTactic(cravingTactic === id ? '' : id)}>{tacticLabel(id)}</Chip>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <button onClick={() => setGameOn(true)}
                       className="btn-primary w-full py-4 rounded-xl font-semibold text-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3l14 9-14 9V3z" /></svg>
@@ -1860,6 +1884,9 @@ export default function QuitTracker() {
       </div>
 
       <SupportSheet open={supportOpen} onClose={() => setSupportOpen(false)} product={product} />
+      <QuitPlanSheet open={planOpen} onClose={() => setPlanOpen(false)} profile={profile} onSave={setProfile} />
+      <SeasonSheet open={seasonOpen} onClose={() => setSeasonOpen(false)} profile={profile} season={season} unlocked={unlocked} now={now}
+        onGame={g => setProfile({ ...profile, game: g })} />
 
       {/* Settings Sheet */}
       <div className={`fixed inset-0 z-50 transition-opacity duration-300 ${settingsSheet ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>

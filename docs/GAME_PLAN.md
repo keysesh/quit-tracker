@@ -1,7 +1,6 @@
 # Clear: quit plan + fantasy season. Plan and architecture
 
-Status: plan only (Dec 5, 2026). The number-field fix shipped separately on `claude/number-input-fix` (43ca4a8).
-Nothing below is built yet.
+Status: phases 0–4 built Dec 5, 2026 on `claude/number-input-fix`. Phase 5 (leagues with friends) not started: it needs accounts and a server.
 
 ## 0. What the app already has (the game builds on this, not beside it)
 
